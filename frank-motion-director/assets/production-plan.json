@@ -1,0 +1,69 @@
+{
+  "version": "3.0.0-beta.1",
+  "revision": 1,
+  "mode": "quick",
+  "stage": "sample",
+  "scope": "internal",
+  "approval": "",
+  "memory": [],
+  "art": {
+    "system": "单焦点汉字排版",
+    "style": "极简视觉艺术",
+    "palette": [
+      "#132429",
+      "#F4F1E9",
+      "#EAA775"
+    ],
+    "material": "哑光墨色",
+    "font": "Microsoft YaHei, sans-serif"
+  },
+  "references": {
+    "Shotcraft": [],
+    "Frank": [],
+    "OneTake": [],
+    "Lemo": []
+  },
+  "assets": [],
+  "render": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "compositions": [
+    {
+      "id": "Signal",
+      "narration": "先看信号从哪里来。",
+      "frames": 60,
+      "alpha": false,
+      "output": "Signal.mp4",
+      "shots": [
+        {
+          "start": 0,
+          "end": 60,
+          "action": "主标题入槽，下划线展开后停读",
+          "camera": "固定正视",
+          "transition": "硬切",
+          "title": "信号从哪里来",
+          "subtitle": "",
+          "layout": "type",
+          "media": ""
+        }
+      ],
+      "sfx": [],
+      "acceptance": {
+        "technical": "pending",
+        "visual": "pending",
+        "report": ""
+      }
+    }
+  ],
+  "mediaPolicy": {
+    "script": "timing-and-meaning-only",
+    "syntheticVoice": false,
+    "aiNarration": false,
+    "bgm": false,
+    "bottomSubtitles": false,
+    "animation": "necessary-synced-sfx-only",
+    "recording": "preserve-original"
+  }
+}

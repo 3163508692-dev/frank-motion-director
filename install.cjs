@@ -1,0 +1,10 @@
+const fs=require('node:fs'),p=require('node:path'),os=require('node:os')
+const name='frank-motion-director'
+const parent=process.argv[2]?p.resolve(process.argv[2]):p.join(os.homedir(),'.agents','skills')
+const target=p.join(parent,name)
+const source=p.join(__dirname,name)
+if(!process.argv[2]&&fs.existsSync(p.join(process.env.CODEX_HOME||p.join(os.homedir(),'.codex'),'skills',name)))throw Error('Existing Codex skill detected. No changes made.')
+require('./frank-motion-director/scripts/director.cjs').validate(require('./frank-motion-director/assets/production-plan.json'))
+fs.mkdirSync(parent,{recursive:true})
+fs.symlinkSync(source,target,process.platform==='win32'?'junction':'dir')
+console.log('Installed skill link:',target)
