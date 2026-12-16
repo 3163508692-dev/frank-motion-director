@@ -345,6 +345,8 @@
                 "media": {
                   "type": "string"
                 },
+                "sourceStartFrame": {"type":"integer","minimum":0},
+                "sourceEndFrame": {"type":"integer","minimum":1},
                 "muteApproval": {
                   "type": "string",
                   "pattern": "\\S"

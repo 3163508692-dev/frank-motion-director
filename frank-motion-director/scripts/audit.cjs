@@ -2,24 +2,27 @@ const fs=require('fs'),p=require('path')
 module.exports=({c,table,cases,audio,components,missing,read})=>{
  const privateDir=p.dirname(c.cache)
  const probes=fs.existsSync(p.join(privateDir,'probe.json'))?read(p.join(privateDir,'probe.json')):{}
+ const byCase=new Map(cases.map(x=>[x.skill+':'+x.id,x]))
+ const bySound=new Map(audio.map(x=>[String(x.id),x]))
+ const byComponent=new Map(components.map(x=>[String(x.id),x]))
  for(const row of table.values()){
-   const [origin,key]=row.id.split(':')
-   const raw=cases.find(t=>t.skill===origin&&t.id===key)||audio.find(t=>t.id===key)||{}
-   const comp=components.find(t=>origin==='Frank'&&t.id===key)
+   const [origin,...parts]=row.id.split(':'),key=parts.join(':')
+   const comp=origin==='Frank'?byComponent.get(key):null
+   const raw=(origin==='SFX'?bySound.get(key):byCase.get(row.id)||comp)||{}
    row.origin=origin
    row.original=raw.url||raw.source&&origin==='SFX'&&raw.source||''
    row.media=row.paths.find(q=>/\.(mp4|ogg|wav|mov|webm)$/i.test(q))||''
    row.poster=row.paths.find(q=>/\.(jpg|png|webp)$/i.test(q))||''
-   row.code=[raw.source].flat().filter(q=>q&&p.isAbsolute(q)&&fs.existsSync(q))
+   row.code=[raw.source].flat().filter(q=>typeof q==="string"&&p.isAbsolute(q)&&fs.existsSync(q))
    if(origin==='Lemo'){
     const folder=p.join(privateDir,'lemo','styles',key,'demo')
-    const poster=p.resolve(p.dirname(raw.design),'../../docs/readme/cards',key+'-poster.webp')
+    const poster=typeof raw.design==="string"&&raw.design.trim()&&p.resolve(p.dirname(raw.design),'../../docs/readme/cards',key+'-poster.webp')
     if(fs.existsSync(folder)&&fs.readdirSync(folder).length){
      row.code=[folder];row.paths.push(folder)
-     for(const old of row.unavailable)missing.delete(old)
-     row.repairedFrom=row.unavailable;row.unavailable=[]
+     row.alternateCode=folder
     }
-    if(fs.existsSync(poster)){row.poster=poster;row.paths.push(poster)}
+    if(!poster)row.warnings=["missing design"]
+    if(poster&&fs.existsSync(poster)){row.poster=poster;row.paths.push(poster)}
    }
    row.probe=probes[row.id]||null
    row.preview=row.media?(row.probe?.error?'探测失败':origin==='SFX'?'音频':'视频'):row.poster?'静态':'仅链接'

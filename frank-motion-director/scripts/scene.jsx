@@ -1,15 +1,17 @@
+import muted from './mute.cjs'
 import React from 'react'
-import {AbsoluteFill,Composition,Audio,Img,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame} from 'remotion'
+import {AbsoluteFill,Composition,Audio,Img,Html5Video,OffthreadVideo,Sequence,registerRoot,staticFile,useCurrentFrame} from 'remotion'
 import plan from 'fmd-plan'
 const {art,assets,render}=plan
 const [bg,ink,accent]=art.palette
+const Recording=plan.useBrowserVideo?Html5Video:OffthreadVideo
 function Shot({s}){
  const f=useCurrentFrame(),len=s.end-s.start
  const t=1-Math.pow(1-Math.min(1,f/Math.min(18,len*.42)),4)
  const media=s.media?staticFile(assets[s.media]):null
  const style={width:'100%',height:'100%',objectFit:'cover',transform:'scale('+(1+.055*f/len)+')'}
  return <AbsoluteFill style={{alignItems:'center',justifyContent:'center',fontFamily:art.font,color:ink}}>
-  {s.layout==='recording'&&<AbsoluteFill><OffthreadVideo muted={Boolean(s.muteApproval)} src={media} style={style}/><AbsoluteFill style={{background:'linear-gradient(transparent,rgba(0,0,0,.58),transparent)'}}/></AbsoluteFill>}
+  {s.layout==='recording'&&<AbsoluteFill><Recording trimBefore={s.sourceStartFrame} trimAfter={s.sourceEndFrame} muted={muted(s)} src={media} style={style}/><AbsoluteFill style={{background:'linear-gradient(transparent,rgba(0,0,0,.58),transparent)'}}/></AbsoluteFill>}
   <div style={{textAlign:'center',width:'90%',opacity:t,transform:'translateY('+((1-t)*render.height*.085)+'px)',marginTop:0}}>
    {s.layout==='image'&&<Img src={media} style={{width:'32%',maxHeight:render.height*.15,objectFit:'contain'}}/>}
    <div style={{overflow:'hidden',fontSize:render.width*Math.min(.088,.85/Array.from(s.title).length),lineHeight:1.35,fontWeight:800,letterSpacing:'-.025em'}}>

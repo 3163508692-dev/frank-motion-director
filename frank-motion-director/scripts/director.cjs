@@ -27,7 +27,13 @@ function memory(){
  }
  return [...map.values()]
 }
-const route=t=>/实验|探索|试验|新材质/.test(t)?'experiment':/精品|开场|重点产品|重要原理|核心原理/.test(t)?'premium':'quick'
+function route(t,explicit){
+ if(explicit!==undefined){assert(['quick','premium','experiment'].includes(explicit),'invalid mode');return explicit}
+ const named=t.match(/\b(quick|premium|experiment)\b|(快速|精品|实验)(?:模式|制作|版|档)/i)
+ if(named)return named[1]?.toLowerCase()||({快速:'quick',精品:'premium',实验:'experiment'})[named[2]]
+ if(/^(?:请用|用|选择|使用|指定)?快速/.test(t.trim()))return 'quick'
+ return /实验|探索|试验|新材质/.test(t)?'experiment':/精品|开场|重点产品|重要原理|核心原理/.test(t)?'premium':'quick'
+}
 const {profile,lookup,contract}=require('./profile.cjs')
 const {digest}=require('./seal.cjs')
 function validate(plan,ready=false,base=process.cwd()){
@@ -48,6 +54,12 @@ function validate(plan,ready=false,base=process.cwd()){
   for(const s of x.shots){
    assert(s.start===frame&&s.end>s.start,'timeline gap/overlap')
    frame=s.end
+   if(s.muteApproval!==undefined){
+    assert(['recording','custom'].includes(s.layout)&&require('./mute.cjs')(s),'muteApproval requires approved: <evidence>')
+   }
+   if(s.sourceStartFrame!==undefined||s.sourceEndFrame!==undefined){
+    assert(s.layout==='recording'&&s.sourceEndFrame-s.sourceStartFrame===s.end-s.start,'recording trim must match shot length')
+   }
    if(['recording','image'].includes(s.layout))asset(s.media,s.layout)
    else if(s.layout==='type')assert(!s.media,'unexpected media')
   }
@@ -64,6 +76,13 @@ function validate(plan,ready=false,base=process.cwd()){
  for(const a of plan.assets){
   assert(a.allowed.includes(plan.scope),'rights denied '+a.id)
   assert(fs.statSync(p.resolve(base,a.path)).isFile(),'asset unavailable '+a.path)
+ }
+ const durations=new Map()
+ for(const shot of plan.compositions.flatMap(x=>x.shots)){
+  if(shot.sourceEndFrame===undefined)continue
+  const path=p.resolve(base,plan.assets.find(a=>a.id===shot.media).path)
+  if(!durations.has(path))durations.set(path,Number(run('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=duration','-of','csv=p=0',path],{encoding:'utf8'}).trim()))
+  assert(shot.sourceEndFrame<=durations.get(path)*fps+.001,'recording trim outside source')
  }
  const known=new Set(memory().map(x=>x.case))
  for(const name of plan.memory)assert(known.has(name),'unknown feedback '+name)
@@ -93,7 +112,16 @@ async function main(){
   for(const bin of ['ffmpeg','ffprobe'])console.log(run(bin,['-version'],{encoding:'utf8'}).split('\n')[0])
   console.log(process.version,c.defaults)
   for(const m of ['remotion','react','@remotion/renderer','@remotion/bundler'])console.log(m,read(p.join(c.modules,m,'package.json')).version)
-  assert(fs.existsSync(c.browser),'browser missing');ajv();console.log('browser + schema OK');return
+  assert(fs.existsSync(c.browser),'browser missing');ajv();console.log('browser + schema OK')
+  if(process.platform==='win32'){
+   const api=require(p.join(c.modules,'@remotion/renderer')).RenderInternals
+   for(const type of ['ffmpeg','ffprobe']){
+    const exe=api.getExecutablePath({type,indent:false,logLevel:'error'})
+    const probe=require('node:child_process').spawnSync(exe,['-version'],{timeout:5000,windowsHide:true})
+    console.log('Remotion',type,probe.status===0?'OK':'failed ('+probe.status+'), system fallback enabled')
+   }
+  }
+  return
  }
  if(cmd==='index'){assert(c.catalog,'Optional catalog missing. Configure catalog before indexing.');return index(c)}
  if(cmd==='search'){
@@ -107,21 +135,28 @@ async function main(){
   fs.mkdirSync(p.dirname(c.profile),{recursive:true})
   fs.appendFileSync(c.profile,JSON.stringify({case:file,status,note,source,time:new Date().toISOString()})+'\n');return
  }
- if(cmd==='route'){console.log(JSON.stringify({mode:route([file,...args].join(' ')),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
+ if(cmd==='route'){console.log(JSON.stringify({mode:route([file,...args].join(' '),args.includes('--mode')?(args[args.indexOf('--mode')+1]||''):undefined),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
  assert(['validate','ready','render','qa'].includes(cmd),'doctor | index | search | route | feedback | validate | ready | render | qa')
  const plan=read(file),dir=p.dirname(p.resolve(file))
  validate(plan,['ready','render'].includes(cmd),dir)
+ if(args.includes('--require-seal'))assert(plan.seal,'sealed plan required')
  if(args.includes('--expect'))assert(args[args.indexOf('--expect')+1]===digest(plan),'expected plan digest mismatch')
- if(cmd==='render'&&plan.batch?.type==='transparent'&&(!args[0]||args[0]==='--expect'))throw Error('transparent information layout needs reviewed JSX')
- if(cmd==='render')for(const a of plan.assets)a.path=p.resolve(dir,a.path)
+ const entry=args.filter((v,i)=>v!=='--require-seal'&&v!=='--expect'&&args[i-1]!=='--expect')[0]
+ if(cmd==='render'&&plan.batch?.type==='transparent'&&!entry)throw Error('transparent information layout needs reviewed JSX')
  if(cmd==='render'){
   runtime()
   for(const x of plan.compositions)assert(!fs.existsSync(p.join(dir,x.output)),'output exists, increment revision and use a fresh directory')
-  await require('./render.cjs')(plan,c,dir,args[0]&&args[0]!=='--expect'&&p.resolve(args[0]))
+  await require('./render.cjs')(plan,c,dir,entry&&p.resolve(entry))
  }
  if(cmd==='qa')checkAudio(plan)
  if(cmd==='qa'||cmd==='render')require('./qa.cjs')(plan,dir)
  console.log(cmd,'OK',plan.compositions.map(x=>x.id))
 }
 module.exports={digest,validate,route,memory,c}
-if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1})
+if(require.main===module)main().catch(e=>{
+ console.error(e.message)
+ process.exitCode=1
+}).finally(()=>{
+ // Some renderer handles outlive browser shutdown on Windows. CLI only.
+ if(process.argv[2]==='render')setTimeout(()=>process.exit(process.exitCode||0),1000).unref()
+})

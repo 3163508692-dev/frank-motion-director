@@ -24,6 +24,12 @@ function lookup(db,cmd,key){
 }
 function contract(q,c,ready,base){
  const b=q.batch,db=profile(c)
+ for(const x of q.compositions){
+   if(x.direction){
+    for(const id of x.direction.assetIds||[])check(q.assets.some(a=>a.id===id),'unknown segment asset')
+    if(x.direction.sourceTime)check(x.direction.assetIds?.some(id=>q.assets.some(a=>a.id===id&&a.kind==='recording')),'source time needs recording')
+   }
+ }
  if(b){
   const urls=new Set(),ids=new Set(q.compositions.map(x=>x.id))
   for(const s of b.sources){
@@ -57,10 +63,7 @@ function contract(q,c,ready,base){
   for(const x of q.compositions){
    if(['transparent','typography'].includes(b.type))check(x.alpha,'Alpha required')
    if(['recording','fullscreen','mixed'].includes(b.type))check(!x.alpha,'MP4 required')
-   if(x.direction){
-    for(const id of x.direction.assetIds||[])check(q.assets.some(a=>a.id===id),'unknown segment asset')
-    if(x.direction.sourceTime)check(x.direction.assetIds?.some(id=>q.assets.some(a=>a.id===id&&a.kind==='recording')),'source time needs recording')
-   }
+
   }
  }
  if(!ready)return

@@ -17,3 +17,10 @@
 - style、transition、duration 默认 auto，density 默认 balanced，selection 默认 direct。resources 记录实际使用的工具。outputDirectory 为交接说明，输出以独立计划目录为准，禁止按外部 JSON 任意写路径。paletteId 与 materialPolicy 分别见艺术指导、官方素材模块。
 - 每段在 compositions 内保留原有口播、成片帧、镜头、转场、声音、输出和验收。direction.core、idea 记录核心信息和创意；assetIds 关联源素材和图表，sourceTime 只写已核实的原始录屏区间，evidence 与 factGuard 记录证据、事实及授权注意点。shotcraftSource、frankSource、oneTake 写所选 ID 与实现出处，references 只填可核实的库 ID。情绪字段见动态设计。
 - 批次验收先核对原文段数、去重来源、素材许可和新增案例。先看低分辨率预览，只重渲染受影响的合成，已验收部分保留。汇总表按 ID、独立文件、时长、画面、声音、来源权限和状态列出。合并片不能替代独立片。非用户要求不另交静音副本、PNG、ZIP。明确要求的静帧单独交付。
+
+## 本机兼容性修订
+
+- 显式模式示例为 `route "产品开场" --mode quick`。可选 quick、premium、experiment。
+- 录屏镜头可同时填写 sourceStartFrame 和 sourceEndFrame，按合成 fps 计，左闭右开。两者之差必须等于镜头帧数，ready 会检查源视频时长。direction.sourceTime 是说明文字，不自动解析。
+- 需要静音时使用 `muteApproval` 值 `approved: 可核验的授权出处`。只有取得明确授权后才填写。旧版自由文本需在新修订中人工复核，不能直接批量转换。
+- Windows 下 doctor 会额外探测 Remotion 内置 FFmpeg 和 FFprobe。内置工具失败时使用本机 PATH 中的可独立运行版本。内置场景此时用 Html5Video，素材须能在配置的浏览器中解码。自定义入口可根据 fmd-plan 的 useBrowserVideo 选择兼容组件。FFmpeg 9 参数适配针对 Remotion 4.0.538，升级依赖后需复测。

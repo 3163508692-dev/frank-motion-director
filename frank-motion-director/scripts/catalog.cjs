@@ -12,7 +12,7 @@ function index(c){
    const id=(x.skill||(x.path?'SFX':'Frank'))+':'+x.id
    const row=table.get(id)||{id,name:x.name,tags:[x.effect,x.use,x.category].flat().filter(Boolean),license:x.license||'unknown',paths:[],unavailable:[]}
    for(const path of [x.preview,x.poster,x.design,x.path,...(x.path?[]:[x.source].flat())].filter(Boolean)){
-     if(!p.isAbsolute(path))continue
+     if(typeof path!=="string"||!p.isAbsolute(path))continue
      const ok=fs.existsSync(path),list=ok?row.paths:row.unavailable
      if(!list.includes(path))list.push(path)
      if(!ok)missing.add(path)
@@ -21,7 +21,7 @@ function index(c){
    table.set(id,row)
  }
  require('./audit.cjs')({c,table,cases,audio,components,missing,read})
- const summary={input:cases.length+components.length+audio.length,unique:table.size,missing:missing.size}
+ const summary={input:cases.length+components.length+audio.length,unique:table.size,warnings:[...table.values()].filter(r=>r.warnings).length,missing:missing.size}
  write(c.cache,{key,summary,rows:[...table.values()]})
  console.log({...summary,unchanged:key===old.key})
 }
