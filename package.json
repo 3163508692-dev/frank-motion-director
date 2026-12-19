@@ -1,12 +1,12 @@
 {
   "name": "frank-motion-director",
-  "version": "3.0.0-beta.1",
+  "version": "4.0.0",
   "private": true,
   "license": "MIT",
   "engines": {"node": ">=20"},
   "dependencies": {"ajv": "^8.18.0"},
   "scripts": {
-    "test": "node tests/smoke.cjs && node tests/beta.cjs && node tests/media-policy.cjs",
+    "test": "node tests/smoke.cjs && node tests/beta.cjs && node tests/media-policy.cjs && node tests/v4.cjs",
     "start": "node workbench/server.cjs"
   }
 }

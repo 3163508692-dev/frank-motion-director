@@ -24,3 +24,7 @@
 - 录屏镜头可同时填写 sourceStartFrame 和 sourceEndFrame，按合成 fps 计，左闭右开。两者之差必须等于镜头帧数，ready 会检查源视频时长。direction.sourceTime 是说明文字，不自动解析。
 - 需要静音时使用 `muteApproval` 值 `approved: 可核验的授权出处`。只有取得明确授权后才填写。旧版自由文本需在新修订中人工复核，不能直接批量转换。
 - Windows 下 doctor 会额外探测 Remotion 内置 FFmpeg 和 FFprobe。内置工具失败时使用本机 PATH 中的可独立运行版本。内置场景此时用 Html5Video，素材须能在配置的浏览器中解码。自定义入口可根据 fmd-plan 的 useBrowserVideo 选择兼容组件。FFmpeg 9 参数适配针对 Remotion 4.0.538，升级依赖后需复测。
+
+## 4.0 计划与旧版兼容
+
+4.0.0 的 director 结构见 assets/creative-brief.json。intent 为 plan 时仅允许 concept。工作台表单默认为策划，空字段待补。技术示例中的词句仅供自测。确认制作后在新修订副本设置 execute 和正确的 stage。精品、实验样片或正式制作前补足 thesis、world、rhythm、evidence、joins 及已选的高潮或开场信息。先完成内容和 approval 再按原流程锁定。旧版 Alpha 与 Beta 不自动新增字段。工作台另存的 director.md 仅供阅读，JSON 为准。

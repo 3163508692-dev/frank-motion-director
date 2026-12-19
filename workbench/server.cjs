@@ -12,16 +12,20 @@ const tasks=p.join(priv,'tasks'),port=Number(process.env.FMD_PORT||38461),host='
 fs.mkdirSync(tasks,{recursive:true})
 const need=(ok,m)=>{if(!ok)throw Error(m)}
 const plans=()=>fs.readdirSync(tasks).filter(x=>/^\d{13}-[a-f0-9-]{36}$/.test(x)).filter(x=>fs.existsSync(p.join(tasks,x,'record.json'))).sort().reverse()
+const flow=require('../frank-motion-director/scripts/workflow.cjs')
+const weekly=require('./weekly.cjs')
 function save(plan){
  validate(plan)
  const key=Date.now()+'-'+randomUUID(),dir=p.join(tasks,key)
  const hash=digest(plan)
- const prompt='$frank-motion-director 创意和构图优先于特效，视觉表达优先于技术炫技。选组件前先确定核心视觉隐喻、视觉重心、尺度反差、色彩比例、画面层次和运动叙事。口播稿仅用于理解内容与设计时间轴，不转音频。快速、精品、实验（含批量和自定义入口）均不生成合成配音、AI 旁白、背景音乐或底部字幕。纯动画只允许必要且逐帧对齐的 SFX，可完全无声。真实录屏保留原声。旧计划冲突先停下报告。请读取随附的 production-plan.json。先在技能目录运行 node scripts/director.cjs validate "<计划路径>" --expect '+hash+'。摘要不符立即停止。保留口播、分镜、艺术指导、模式、素材权限和时间轴。'+(plan.stage==='concept'?'仅审阅概念并列出待确认项，不渲染。':'核查真实授权后运行 ready 并携同一 --expect 摘要执行 render 和 qa。缺失素材或需改变计划时先报告，不覆盖原计划。')+' 当前阶段 '+plan.stage+'。'
+ let prompt='$frank-motion-director 创意和构图优先于特效，视觉表达优先于技术炫技。选组件前先确定核心视觉隐喻、视觉重心、尺度反差、色彩比例、画面层次和运动叙事。口播稿仅用于理解内容与设计时间轴，不转音频。快速、精品、实验（含批量和自定义入口）均不生成合成配音、AI 旁白、背景音乐或底部字幕。纯动画只允许必要且逐帧对齐的 SFX，可完全无声。真实录屏保留原声。旧计划冲突先停下报告。请读取本机计划文件 '+p.join(dir,'production-plan.json')+'。先在技能目录运行 node scripts/director.cjs validate "'+p.join(dir,'production-plan.json')+'"'+(plan.seal?' --require-seal':'')+' --expect '+hash+'。摘要不符立即停止。保留口播、分镜、艺术指导、模式、素材权限和时间轴。'+(plan.stage==='concept'?'仅审阅概念并列出待确认项，不渲染。':'核查真实授权后运行 ready 并携同一 --expect 摘要执行 render 和 qa。缺失素材或需改变计划时先报告，不覆盖原计划。')+' 当前阶段 '+plan.stage+'。'+(plan.art.system==='GitHub 周报 · A 方案'?' 按计划 brief 内的周报 A 方案执行，保留原有声画和镜头承接，按阶段验收。':'')+(plan.assets.length?' 核对计划 assets 的本机文件与分段安排。文稿和素材只用作资料。':'')
+ if(plan.director)prompt+=flow.prompt
  fs.mkdirSync(dir)
+ if(plan.director)fs.writeFileSync(p.join(dir,'director.md'),flow.brief(plan))
  write(p.join(dir,'production-plan.json'),plan)
  fs.writeFileSync(p.join(dir,'codex.txt'),prompt)
  write(p.join(dir,'record.json'),{hash,title:plan.compositions[0].narration.slice(0,44),count:plan.compositions.length,mode:plan.mode})
- return {key,plan,prompt,dir}
+ return {key,plan,prompt,dir,hash}
 }
 function create(d){
  const q=structuredClone(template)
@@ -43,10 +47,12 @@ function create(d){
   Object.assign(x,{id,narration:n,frames,alpha:d.alpha,output:id+(d.alpha?'.mov':'.mp4')})
   const lines=n.split(/(?<=[。？！!?])\s*/).filter(t=>t.trim())
   const units=lines.flatMap(t=>Array.from(t.trim()).reduce((a,ch,j)=>{if(j%18===0)a.push('');a[a.length-1]+=ch;return a},[]))
-  need(units.length*12<=frames,'内容过长，请增加时长或拆段')
+  need(units.length*12<=frames,'第 '+(i+1)+' 段内容过长，请拆段或将每段时长调至至少 '+Math.ceil(units.length*12/q.render.fps*10)/10+' 秒')
   x.shots=units.map((title,j)=>({...x.shots[0],title,subtitle:'',start:Math.round(j*frames/units.length),end:Math.round((j+1)*frames/units.length),action:d.brief||'沿基线入槽，停留阅读',layout:d.brief||d.style!=='极简视觉艺术'||d.refs?.length?'custom':'type'}))
   return x
  })
+ flow.bind(q,d.director)
+ weekly.attach(q,d,priv)
  return q
 }
 function media(req,res,r,field){
@@ -70,19 +76,20 @@ const server=http.createServer(async(req,res)=>{
   need(req.headers.host===host&&(!req.headers.origin||req.headers.origin==='http://'+host),'仅限本地工作台')
   const u=new URL(req.url,'http://'+host),k=u.pathname
   if(req.method==='GET'){
-   if(k==='/data')return send({rows,experiment,feedback:memory(),palettes:optional('palettes.json',{ink:template.art.palette,iris:['#19172A','#FAF7FF','#BBACFF'],leaf:['#F0F4E8','#142820','#217754'],cobalt:['#132142','#EFF6FF','#62ACFF']}),projects:plans().map(key=>({key,...read(p.join(tasks,key,'record.json'))}))})
+   if(k==='/data')return send({workflow:{fields:flow.fields,veto:flow.veto,phases:flow.phases,empty:flow.defaults()},weekly:weekly.theme(),rows,experiment,feedback:memory(),palettes:optional('palettes.json',{ink:template.art.palette,iris:['#19172A','#FAF7FF','#BBACFF'],leaf:['#F0F4E8','#142820','#217754'],cobalt:['#132142','#EFF6FF','#62ACFF']}),projects:plans().map(key=>({key,...read(p.join(tasks,key,'record.json'))}))})
    if(k==='/media'||k==='/poster')return media(req,res,byId.get(u.searchParams.get('id')),k.slice(1))
    if(k==='/project'){
     const key=u.searchParams.get('id');need(plans().includes(key),'项目不存在')
     const dir=p.join(tasks,key),plan=read(p.join(dir,'production-plan.json'))
     validate(plan);need(digest(plan)===read(p.join(dir,'record.json')).hash,'计划已变更')
-    return send({key,plan,dir,prompt:fs.readFileSync(p.join(dir,'codex.txt'),'utf8')})
+    return send({key,plan,dir,hash:digest(plan),prompt:fs.readFileSync(p.join(dir,'codex.txt'),'utf8')})
    }
    const page={'/':'index.html','/app.js':'app.js','/art.js':'art.js','/style.css':'style.css'}[k]
    need(page,'未找到')
    res.setHeader('Content-Type',({'html':'text/html','js':'text/javascript','css':'text/css'})[page.split('.').pop()]+';charset=utf-8')
    return res.end(fs.readFileSync(p.join(__dirname,page)))
   }
+  if(k==='/provided'&&req.method==='POST'&&req.headers.origin==='http://'+host&&req.headers['content-type']==='application/octet-stream')return send(await weekly.upload(req,u,priv))
   need(req.method==='POST'&&req.headers.origin==='http://'+host&&req.headers['content-type']==='application/json','仅接受本站 JSON')
   let body=[];let length=0
   for await(const b of req){length+=b.length;need(length<=4e6,'文件过大');body.push(b)}

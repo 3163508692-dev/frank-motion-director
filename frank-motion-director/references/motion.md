@@ -9,3 +9,5 @@
 在 direction 写清 emotion（好奇、反差、紧张或释放等）、hook、metaphor、objectMotion、cameraMotion、climax、closure、colorStrategy、soundMapping。镜头和物体分别说明运动原因，上一镜的速度和方向可成为下一镜的起因。无动机时用硬切。先让一个动作讲清信息，再安排高潮和认知闭合。不以推拉代替全部动作。
 
 创意图形重构先保留一个能辨认的形状，再改变其分组、负空间或尺度以揭示含义。动态排版围绕关键词和阅读顺序设计，不按口播逐句铺字。
+
+4.0 配套指南见 [物理动作](physical-motion.md)。

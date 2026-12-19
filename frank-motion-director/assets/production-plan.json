@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0-beta.1",
+  "version": "4.0.0",
   "revision": 1,
   "mode": "quick",
   "stage": "sample",
@@ -65,5 +65,24 @@
     "bottomSubtitles": false,
     "animation": "necessary-synced-sfx-only",
     "recording": "preserve-original"
+  },
+  "director": {
+    "thesis": "信号来源",
+    "world": "单焦点标题",
+    "references": "",
+    "rhythm": "入场后停读",
+    "anchors": "",
+    "handoff": "",
+    "joins": "硬切，静默",
+    "evidence": "原创标题，无实测",
+    "heroes": [],
+    "opening": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "intent": "execute"
   }
 }

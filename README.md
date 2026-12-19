@@ -1,10 +1,14 @@
-# FRANK MOTION DIRECTOR 3.0
+# FRANK MOTION DIRECTOR 4.0
 
-**v3.0.0-beta.1 · 公开测试版**　[English](README.en.md) · [Skill 入口](frank-motion-director/SKILL.md) · [示例计划](frank-motion-director/assets/production-plan.json) · [Schema](frank-motion-director/assets/production-plan.schema.json)
+**v4.0.0**　[English](README.en.md) · [Skill 入口](frank-motion-director/SKILL.md) · [示例计划](frank-motion-director/assets/production-plan.json) · [Schema](frank-motion-director/assets/production-plan.schema.json)
 
 把科技口播稿拆成可检查的镜头、帧区间、素材来源和声音落点。可以先在本地工作台整理计划，也可以让 ChatGPT 写计划，再交给 Codex 在本机执行。适合技术讲解、产品演示、录屏标注与透明标题。
 
-![本地工作台用公开示例策划信号分流动画](docs/workbench.png)
+## 4.0 导演工作流
+
+工作台默认先策划。展开「总导演策划案」填写论点、参考、视觉高潮和开场逐秒声画，留空交给 Codex 补充。快速模式可主动选择制作。支持导入旧版 3.0 计划。
+
+在技能目录用 `node scripts/director.cjs brief PLAN` 查看策划案，`storage PLAN` 估算原始帧占用。技术验收后运行 `review PLAN` 生成审片表，填写后以 `review PLAN REPORT` 校验。完整播放和判断仍由审片人负责。
 
 ## 从口播到交付
 
@@ -13,13 +17,13 @@
 3. **审计划**　检查来源、权利、音效和帧区间。口播仅供理解与估时，不合成配音、AI 旁白、背景音乐或底部字幕。动画可无声，录屏默认保留原声。
 4. **执行与验收**　内置 Remotion 模板支持基础文字、图片和录屏。复杂镜头需编写并审阅 JSX。技术检查覆盖解码、时长、音轨和透明度。画面、听感、事实与授权仍需人工确认。
 
-Beta 不承诺自动生成成熟的艺术设计。没有附带个人偏好、第三方案例、字体、声音库或商业素材。没有本地库也能规划、导入导出和校验，相关检索和试听将不可用。
+工作台不承诺自动生成成熟的艺术设计。没有附带个人偏好、第三方案例、字体、声音库或商业素材。没有本地库也能规划、导入导出和校验，相关检索和试听将不可用。
 
 ## 安装
 
 需要 Git、Node.js 20+ 和 pnpm。在终端运行以下命令。
 ```sh
-git clone --branch v3.0.0-beta.1 --depth 1 https://github.com/3163508692-dev/frank-motion-director.git
+git clone --depth 1 https://github.com/3163508692-dev/frank-motion-director.git
 cd frank-motion-director
 pnpm install --ignore-scripts
 pnpm test

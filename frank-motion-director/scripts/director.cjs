@@ -40,7 +40,7 @@ function validate(plan,ready=false,base=process.cwd()){
  const check=ajv()
  assert(check(plan),JSON.stringify(check.errors))
  if(plan.seal)assert(plan.seal===digest(plan),'plan changed after sealing')
- if(plan.version==='3.0.0-beta.1'&&plan.approval.trim())assert(plan.seal,'approval requires seal')
+ if(plan.version!=='3.0.0-alpha.1'&&plan.approval.trim())assert(plan.seal,'approval requires seal')
  const {width,height,fps}=plan.render
  assert(!(width%2||height%2),'even dimensions required')
  const distinct=xs=>assert(new Set(xs.map(x=>x.toLowerCase())).size===xs.length,'duplicate id/output')
@@ -69,6 +69,7 @@ function validate(plan,ready=false,base=process.cwd()){
   if(x.acceptance.technical==='pass'||x.acceptance.visual==='pass')assert(x.acceptance.report.trim(),'missing QA evidence')
  }
  contract(plan,c,ready,base)
+ require('./workflow.cjs').check(plan,ready)
  if(!ready)return
  checkAudio(plan)
  assert(plan.stage!=='concept','concept only')
@@ -135,13 +136,16 @@ async function main(){
   fs.mkdirSync(p.dirname(c.profile),{recursive:true})
   fs.appendFileSync(c.profile,JSON.stringify({case:file,status,note,source,time:new Date().toISOString()})+'\n');return
  }
- if(cmd==='route'){console.log(JSON.stringify({mode:route([file,...args].join(' '),args.includes('--mode')?(args[args.indexOf('--mode')+1]||''):undefined),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
- assert(['validate','ready','render','qa'].includes(cmd),'doctor | index | search | route | feedback | validate | ready | render | qa')
+ if(cmd==='route'){console.log(JSON.stringify({workflow:'4.0.0',phases:require('./workflow.cjs').phases,mode:route([file,...args].join(' '),args.includes('--mode')?(args[args.indexOf('--mode')+1]||''):undefined),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
+ assert(['validate','ready','render','qa','brief','storage','review'].includes(cmd),'brief | storage | review | doctor | index | search | route | feedback | validate | ready | render | qa')
  const plan=read(file),dir=p.dirname(p.resolve(file))
  validate(plan,['ready','render'].includes(cmd),dir)
  if(args.includes('--require-seal'))assert(plan.seal,'sealed plan required')
  if(args.includes('--expect'))assert(args[args.indexOf('--expect')+1]===digest(plan),'expected plan digest mismatch')
  const entry=args.filter((v,i)=>v!=='--require-seal'&&v!=='--expect'&&args[i-1]!=='--expect')[0]
+ if(cmd==='review')return console.log(JSON.stringify(await require('./review.cjs')(plan,dir,entry),null,2))
+ if(cmd==='storage')return console.log(JSON.stringify(require('./storage-check.cjs')(plan,dir)))
+ if(cmd==='brief')return console.log(require('./workflow.cjs').brief(plan)||plan.brief||'旧计划')
  if(cmd==='render'&&plan.batch?.type==='transparent'&&!entry)throw Error('transparent information layout needs reviewed JSX')
  if(cmd==='render'){
   runtime()

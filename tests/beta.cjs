@@ -9,5 +9,5 @@ for(const change of [q=>q.compositions[0].narration+='x',q=>q.art.material='new'
  assert.throws(()=>validate(b),/changed/)
 }
 const alpha=structuredClone(a)
-delete alpha.seal;alpha.version='3.0.0-alpha.1';validate(alpha,true)
+delete alpha.seal;delete alpha.director;alpha.version='3.0.0-alpha.1';validate(alpha,true)
 console.log('seal, key order, changes and Alpha compatibility passed')

@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "item": "构图与课件感",
+      "status": "pending",
+      "frames": [],
+      "reason": ""
+    },
+    {
+      "item": "动效与物理因果",
+      "status": "pending",
+      "frames": [],
+      "reason": ""
+    },
+    {
+      "item": "运镜转场与闪屏",
+      "status": "pending",
+      "frames": [],
+      "reason": ""
+    },
+    {
+      "item": "声音与原声",
+      "status": "pending",
+      "frames": [],
+      "reason": ""
+    },
+    {
+      "item": "创意与证据",
+      "status": "pending",
+      "frames": [],
+      "reason": ""
+    }
+  ]
+}

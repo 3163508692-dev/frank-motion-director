@@ -44,3 +44,7 @@ __pycache__/
 !/docs/
 /docs/*
 !/docs/workbench.png
+
+!/workbench/weekly.cjs
+!/tests/v4.cjs
+!/tests/regression.cjs

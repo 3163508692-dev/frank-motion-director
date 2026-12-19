@@ -1,10 +1,12 @@
-# FRANK MOTION DIRECTOR 3.0
+# FRANK MOTION DIRECTOR 4.0
 
-**v3.0.0-beta.1 · Public beta**　[中文](README.md) · [Skill](frank-motion-director/SKILL.md) · [Example](frank-motion-director/assets/production-plan.json) · [Schema](frank-motion-director/assets/production-plan.schema.json)
+**v4.0.0**　[中文](README.md) · [Skill](frank-motion-director/SKILL.md) · [Example](frank-motion-director/assets/production-plan.json) · [Schema](frank-motion-director/assets/production-plan.schema.json)
 
 Plan a technical explainer, product demo, annotated recording or transparent title. The local workbench turns a script into an editable shot timeline. ChatGPT can draft the same JSON file for Codex to execute locally. The interface and directing notes are in Chinese.
 
-![Local workbench planning an animation about signal routing](docs/workbench.png)
+## Directing in 4.0
+
+Start with a concept, plan the visual beats and map the opening five seconds. Quick mode can also request production explicitly. Version 3 plans remain readable. In the skill folder, use `node scripts/director.cjs brief PLAN`, `storage PLAN` or `review PLAN [REPORT]`. Review records are bound to the checked video. Human playback and approval remain separate.
 
 ## Workflow
 
@@ -13,13 +15,13 @@ Plan a technical explainer, product demo, annotated recording or transparent tit
 3. Check sources, usage rights, frame ranges and sound cues. Text informs timing only. No synthesized voice, AI narration, background music or bottom captions. Animation may be silent. Preserve original recording audio.
 4. Render simple type, image and recording shots with Remotion. Complex shots require reviewed JSX. Check decoding, timing, audio streams and transparency. People still need to review design, sound, factual accuracy and rights.
 
-This beta does not guarantee production-quality art direction. No personal preferences, third-party templates, fonts, audio libraries or commercial assets are bundled. Planning and validation work without a local library. Search and previews need local data.
+This workbench does not guarantee production-quality art direction. No personal preferences, third-party templates, fonts, audio libraries or commercial assets are bundled. Planning and validation work without a local library. Search and previews need local data.
 
 ## Install
 
 Use Git, Node.js 20+ and pnpm.
 ```sh
-git clone --branch v3.0.0-beta.1 --depth 1 https://github.com/3163508692-dev/frank-motion-director.git
+git clone --depth 1 https://github.com/3163508692-dev/frank-motion-director.git
 cd frank-motion-director
 pnpm install --ignore-scripts
 pnpm test

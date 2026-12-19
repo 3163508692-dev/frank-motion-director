@@ -20,7 +20,8 @@
     "version": {
       "enum": [
         "3.0.0-alpha.1",
-        "3.0.0-beta.1"
+        "3.0.0-beta.1",
+        "4.0.0"
       ]
     },
     "revision": {
@@ -345,8 +346,14 @@
                 "media": {
                   "type": "string"
                 },
-                "sourceStartFrame": {"type":"integer","minimum":0},
-                "sourceEndFrame": {"type":"integer","minimum":1},
+                "sourceStartFrame": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sourceEndFrame": {
+                  "type": "integer",
+                  "minimum": 1
+                },
                 "muteApproval": {
                   "type": "string",
                   "pattern": "\\S"
@@ -683,6 +690,137 @@
         "animation": "necessary-synced-sfx-only",
         "recording": "preserve-original"
       }
+    },
+    "director": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thesis",
+        "world",
+        "references",
+        "rhythm",
+        "anchors",
+        "handoff",
+        "joins",
+        "evidence",
+        "intent",
+        "opening",
+        "heroes"
+      ],
+      "properties": {
+        "thesis": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "world": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "references": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "rhythm": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "anchors": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "handoff": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "joins": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "evidence": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "intent": {
+          "enum": [
+            "plan",
+            "execute"
+          ]
+        },
+        "opening": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "heroes": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "time",
+              "line",
+              "change",
+              "source",
+              "sound",
+              "fallback"
+            ],
+            "properties": {
+              "time": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "line": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "change": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "source": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "sound": {
+                "type": "string",
+                "maxLength": 5000
+              },
+              "fallback": {
+                "type": "string",
+                "maxLength": 5000
+              }
+            }
+          }
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "version": {
+            "const": "4.0.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "director"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "director"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -1,4 +1,4 @@
 interface:
-  display_name: "FRANK MOTION DIRECTOR 3.0"
+  display_name: "FRANK MOTION DIRECTOR 4.0"
   short_description: "为科技口播设计分镜、运镜和声音，执行单段或批量渲染与验收"
   default_prompt: "使用 $frank-motion-director 为这段科技口播制作视频并检查输出。"
