@@ -262,7 +262,7 @@ function mountDirector(f){
  f.querySelector('[name=brief]').closest('label').after(el)
  el.innerHTML='<div class="spread"><h3>总导演策划案</h3><small>4.0</small></div>'+
  (draft.mode==='quick'?'<label>任务范围<select id="intent4">'+options({plan:'先策划分镜，等我确认',execute:'快速制作 · 已明确要求执行'},d.intent)+'</select></label>':'<p>先生成概念计划，确认后再制作。</p>')+
- '<p>哪一帧能让观众看懂这句话？可选填，留空交给 Codex 策划。</p>'+
+ '<p><b>低内存模式 · 默认开启</b><br>构图预览 720p · 审美样片 1080p · 正式输出保留原规格。重任务串行，可用内存低于 3 GiB 时等待。</p><p>哪一帧能让观众看懂这句话？可选填，留空交给 Codex 策划。</p>'+
  '<details><summary>导演思路与参考</summary><div class="stack">'+Object.entries(wf.fields).map(([k,t])=>'<label>'+esc(t)+'<textarea rows="2" maxlength="5000" data-field="'+k+'">'+esc(d[k])+'</textarea></label>').join('')+'</div></details>'+
  '<details><summary>视觉高潮 · <span id="count4"></span></summary><div id="heroes4"></div><button type="button" id="add4">＋ 添加高潮镜头</button></details>'+
  '<details><summary>黄金五秒 · 逐秒声画</summary>'+d.opening.map((x,i)=>'<label>'+i+'–'+(i+1)+' 秒<input maxlength="5000" data-second="'+i+'" placeholder="画面变化、镜头方向、声音落点" value="'+esc(x)+'"></label>').join('')+'</details>'+

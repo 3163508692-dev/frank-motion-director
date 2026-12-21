@@ -6,7 +6,8 @@ module.exports=job=>JSON.parse(execFileSync(process.execPath,[__filename],{
 }))
 async function scan({file,kind,windows=[],start=0,length}){
  const audio=kind==='audio',alpha=kind==='alpha'
- const args=['-nostdin','-v','error','-xerror']
+ await require('./low-memory.cjs').wait('验收解码')
+ const args=['-nostdin','-v','error','-xerror','-threads','1','-filter_threads','1']
  if(start)args.push('-ss',String(start))
  args.push('-i',file)
  if(length)args.push('-t',String(length))

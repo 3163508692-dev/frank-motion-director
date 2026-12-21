@@ -47,4 +47,5 @@ __pycache__/
 
 !/workbench/weekly.cjs
 !/tests/v4.cjs
+!/tests/low-memory.cjs
 !/tests/regression.cjs

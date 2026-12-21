@@ -103,8 +103,14 @@ function checkAudio(plan){
  }
  for(const s of cues)assert(s.action?.trim(),'SFX needs visible action')
 }
+const memoryPolicy=require('./low-memory.cjs')
 async function main(){
  const [cmd,file,...args]=process.argv.slice(2)
+ if(cmd==='memory')return console.log(JSON.stringify(memoryPolicy.status(),null,2))
+ if(['render','qa','review'].includes(cmd))return memoryPolicy.run(cmd,()=>execute(cmd,file,args))
+ return execute(cmd,file,args)
+}
+async function execute(cmd,file,args){
  if(['palette','registry'].includes(cmd)){console.log(JSON.stringify(lookup(profile(c),cmd,file),null,2));return}
  if(cmd==='doctor'){
   ajv();console.log('Plan validation OK')
@@ -136,8 +142,8 @@ async function main(){
   fs.mkdirSync(p.dirname(c.profile),{recursive:true})
   fs.appendFileSync(c.profile,JSON.stringify({case:file,status,note,source,time:new Date().toISOString()})+'\n');return
  }
- if(cmd==='route'){console.log(JSON.stringify({workflow:'4.0.0',phases:require('./workflow.cjs').phases,mode:route([file,...args].join(' '),args.includes('--mode')?(args[args.indexOf('--mode')+1]||''):undefined),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
- assert(['validate','ready','render','qa','brief','storage','review'].includes(cmd),'brief | storage | review | doctor | index | search | route | feedback | validate | ready | render | qa')
+ if(cmd==='route'){console.log(JSON.stringify({workflow:'4.0.0',memoryPolicy:memoryPolicy.status(),phases:require('./workflow.cjs').phases,mode:route([file,...args].join(' '),args.includes('--mode')?(args[args.indexOf('--mode')+1]||''):undefined),feedback:memory(),defaults:{...c.defaults,mediaPolicy:require('../assets/production-plan.json').mediaPolicy},history:profile(c)?.data},null,2));return}
+ assert(['validate','ready','render','qa','brief','storage','review'].includes(cmd),'memory | brief | storage | review | doctor | index | search | route | feedback | validate | ready | render | qa')
  const plan=read(file),dir=p.dirname(p.resolve(file))
  validate(plan,['ready','render'].includes(cmd),dir)
  if(args.includes('--require-seal'))assert(plan.seal,'sealed plan required')
@@ -153,7 +159,7 @@ async function main(){
   await require('./render.cjs')(plan,c,dir,entry&&p.resolve(entry))
  }
  if(cmd==='qa')checkAudio(plan)
- if(cmd==='qa'||cmd==='render')require('./qa.cjs')(plan,dir)
+ if(cmd==='qa'||cmd==='render'){await memoryPolicy.wait('技术验收');require('./qa.cjs')(plan,dir)}
  console.log(cmd,'OK',plan.compositions.map(x=>x.id))
 }
 module.exports={digest,validate,route,memory,c}

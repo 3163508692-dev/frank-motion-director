@@ -10,6 +10,10 @@
 
 在技能目录用 `node scripts/director.cjs brief PLAN` 查看策划案，`storage PLAN` 估算原始帧占用。技术验收后运行 `review PLAN` 生成审片表，填写后以 `review PLAN REPORT` 校验。完整播放和判断仍由审片人负责。
 
+## 默认低内存模式
+
+用 `node frank-motion-director/scripts/director.cjs memory` 查看当前余量。渲染、验收和审片命令共享任务锁。可用内存低于 3 GiB 时，每 5 秒复查。构图和审片副本建议分别使用 720p 和 1080p，正式输出沿用计划规格。串行编码可能增加临时磁盘占用。自定义脚本接入方法见[低内存工作流](frank-motion-director/references/low-memory.md)。
+
 ## 从口播到交付
 
 1. **选模式**　快速用于常规镜头，精品先核对关键构图，审美实验只验证一个变量。可按空行拆成多个独立合成。

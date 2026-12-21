@@ -1,5 +1,7 @@
 # 生产调度
 
+默认执行 [低内存工作流](low-memory.md)，包括自定义制作与分段验收。
+
 命令前缀为 `node scripts/director.cjs`。先 doctor 核对工具，复制示例到独立任务目录。每版保留 revision、原稿、计划和输出。单工程中 compositions 一段一 ID 一文件，统一帧率、尺寸、视觉和素材表，时间从零起，shots 必须无空缺覆盖 [0,frames)，sfx.frame 为本段绝对帧。素材路径相对计划目录或本机绝对路径。输出限同目录文件名。未授权的素材不进可渲染版本。
 新计划沿用示例中的 mediaPolicy，旧计划缺字段仍按同一默认执行。narration 仅供理解与估时，title 为设计关键词，subtitle 留空，旧字段只指构图内副标题。执行前人工审阅自定义入口、所有媒体用途与音轨来源，遵守 [声音设计](sound.md)。
 1. `validate PLAN` 校验结构与时序。ChatGPT 交接时使用 Schema 中全部必填字段，未知媒体用待定位路径、allowed 空数组与 concept。技术与视觉状态初始 pending。

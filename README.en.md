@@ -8,6 +8,10 @@ Plan a technical explainer, product demo, annotated recording or transparent tit
 
 Start with a concept, plan the visual beats and map the opening five seconds. Quick mode can also request production explicitly. Version 3 plans remain readable. In the skill folder, use `node scripts/director.cjs brief PLAN`, `storage PLAN` or `review PLAN [REPORT]`. Review records are bound to the checked video. Human playback and approval remain separate.
 
+## Low-memory mode
+
+Run `node frank-motion-director/scripts/director.cjs memory` to check available RAM. Render, QA and review commands share a lock and wait below 3 GiB, polling every five seconds. Use 720p for layout and 1080p for review copies. Delivery keeps the planned settings. Sequential encoding may need more temporary disk space. Custom jobs must use the [scheduler](frank-motion-director/references/low-memory.md) explicitly.
+
 ## Workflow
 
 1. Choose quick for routine shots, premium for composition review, or experiment to test one variable. Blank lines split a batch into separate compositions.

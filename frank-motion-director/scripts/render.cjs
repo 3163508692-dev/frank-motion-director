@@ -1,3 +1,4 @@
+const memoryPolicy=require('./low-memory.cjs')
 const fs=require('node:fs'),p=require('node:path'),os=require('node:os')
 const {execFileSync,spawnSync}=require('node:child_process')
 function binaries(renderer,temp){
@@ -65,12 +66,15 @@ module.exports=async(plan,c,dir,entry)=>{
   const serveUrl=await timed("bundle",120000,()=>bundle({entryPoint,rootDir:p.dirname(entryPoint),publicDir:pub,outDir:p.join(temp,'bundle'),enableCaching:false,
    webpackOverride:w=>({...w,resolve:{...w.resolve,modules:[c.modules,...(w.resolve.modules||['node_modules'])],alias:{...w.resolve.alias,'fmd-plan':p.join(temp,'plan.json')}}})}))
   const browserExecutable=c.browser
+  await memoryPolicy.wait('浏览器')
   browser=await timed('browser',60000,()=>openBrowser('chrome',{browserExecutable}))
   const opts={binariesDirectory,serveUrl,browserExecutable,puppeteerInstance:browser}
   for(const x of plan.compositions){
+   await memoryPolicy.wait('合成 '+x.id)
    const composition=await timed('select '+x.id,60000,()=>selectComposition({...opts,id:x.id}))
    if(composition.durationInFrames!==x.frames||['fps','width','height'].some(k=>composition[k]!==plan.render[k]))throw Error('composition spec mismatch')
    console.log('Rendering',x.id)
+   await memoryPolicy.wait('渲染 '+x.id)
    const {cancel,cancelSignal}=makeCancelSignal()
    const staged=p.join(temp,x.output)
    let timer,last=-1,logged=0
@@ -85,7 +89,7 @@ module.exports=async(plan,c,dir,entry)=>{
     }
    }
    onProgress({renderedFrames:0,encodedFrames:0})
-   try{await renderMedia({cancelSignal,...opts,composition,outputLocation:staged,overwrite:true,concurrency:2,onProgress,
+   try{await renderMedia({cancelSignal,...opts,composition,outputLocation:staged,overwrite:true,...memoryPolicy.renderOptions,onProgress,
     ...(x.alpha?{codec:'prores',proResProfile:'4444',imageFormat:'png',pixelFormat:'yuva444p10le',audioCodec:'pcm-16'}:{codec:'h264',imageFormat:'png',colorSpace:'bt709',pixelFormat:'yuv420p',crf:17,audioCodec:'aac'})})
     fs.copyFileSync(staged,p.join(dir,x.output),fs.constants.COPYFILE_EXCL)
     fs.unlinkSync(staged)
